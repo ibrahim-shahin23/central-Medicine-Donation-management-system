@@ -1,35 +1,159 @@
-It is required to analyze, design, implement, code, and test the following system:
-The objective of the system is to design a central Medicine Donation management system. The Donor should register his personal information (National ID, Name, City, and E-mail). The donation is accepted if:
-•	Medicine expiration date is at least 6 months away 
-•	Medicine packaging is unopened 
-•	Storage conditions were appropriate (temperature-sensitive medicines)
-•	Otherwise, the system should inform the donor by mail about the reasons of the donation rejection.
-If the donation is accepted it should be added to the  stock with the following information (Medicine name and dosage ,Quantity available , Expiration date , Storage requirements (refrigerated, room temp), Donation center city).
-The hospital can request the Medicine quantity according to the following attributes:
-•	Medicine Name
-•	The location (City).
-•	The patients’ status (Emergency, Routine).
-The number of requests must be at least 10 requests to be handled by the system. The system aims to respond to the maximum possible number of the requests which have the least distance difference between the donation city and the hospital city and the nearest expiration date. Notice: this is for seeding the database to be able to test your proposed management system
-The system must do the following functionalities:
-1.	Register the Donor by his personal information.
-2.	Manage the donation process either by rejection and informing the donor or by acceptance and adding the donation to the stock with the required information.
-3.	Manage the hospitals requests according to the required attributes and withdraw the required medicine quantity from the stock if the request is available. 
-4.	Summarize the result of responding to requests
-5.	Summarize the stock status all the time
-It is required to:
-•	Write a simple analysis document to include functional and non-functional requirements
-•	Write use cases of the system
-•	Write the logical design of the system (ERD)
-•	Design, and code the system
-The task should be implemented using Python or NodeJS and any DBMS.
-The task will be evaluated according to:
-•	Time taken to finish
-•	Quality 
-•	Concerning essential issues of validation
-•	Code organization (MVC is recommended)
-•	Ability of analysis and design
-•	Essential design concepts (CSS, Bootstrap, JQuery, etc.)
-Note: You can use Genetic Algorithms or any other algorithm to achieve the desired attributes of the hospitals requests. 
-Note: Finish as much as you can of the task. 
+# Medicine Donation Management System
 
+A Node.js + TypeScript backend system for managing medicine donations, stock, and hospital requests.  
+The system uses **Prisma ORM** with **PostgreSQL** and is containerized using **Docker**.
+
+---
+
+## 🧱 Features
+
+- Donor registration (Name, National ID, Email, City)  
+- Donation management:
+  - Accept donation if packaging is unopened and expiry ≥ 6 months  
+  - Reject donation otherwise, and notify donor by email  
+- Stock management (available medicines and quantities)  
+- Hospital requests management:
+  - Allocate medicines based on nearest donation center and earliest expiry  
+  - Handle multiple requests  
+- Reports:
+  - Current stock status  
+  - Requests allocation results  
+
+---
+
+## ⚙️ Tech Stack
+
+- Node.js 18 + TypeScript  
+- Express.js  
+- Prisma ORM  
+- PostgreSQL  
+- Docker & Docker Compose  
+- Nodemailer (for sending rejection emails)
+
+---
+
+## 🗂 Project Structure
+
+medicine-donation/
+│
+├── backend/
+│ ├── Dockerfile
+│ ├── .env
+│ ├── package.json
+│ ├── tsconfig.json
+│ ├── prisma/
+│ │ ├── schema.prisma
+│ │ └── seed.ts
+│ └── src/
+│ ├── index.ts
+│ ├── app.ts
+│ ├── config/prisma.ts
+│ ├── controllers/
+│ ├── services/
+│ ├── repositories/
+│ ├── routes/
+│ ├── interfaces/
+│ └── utils/
+
+
+---
+
+## 📦 Prerequisites
+
+- Node.js ≥ 18  
+- npm ≥ 9  
+- Docker & Docker Compose  
+
+---
+
+## 🌱 Installation & Setup
+
+1. Clone the repository
+```bash
+git clone <repo-url>
+cd medicine-donation
+Navigate to backend
+
+cd backend
+npm install
+Create .env file
+
+DATABASE_URL=postgres://postgres:postgres@db:5432/med_donation
+PORT=3000
+EMAIL_USER=your_email@gmail.com
+EMAIL_PASS=your_email_password
+Build Docker containers
+
+docker-compose up --build
+Inside the backend container (or locally), run migrations and seed:
+
+npx prisma migrate dev --name init
+npx prisma db seed
+🚀 Run the Server
+npm run dev
+Server will run at:
+
+http://localhost:3000
+🧪 API Endpoints
+Donors
+POST /donors — register a new donor
+
+GET /donors — list all donors
+
+Example:
+
+curl -X POST http://localhost:3000/donors \
+-H "Content-Type: application/json" \
+-d '{"nationalId":"12345","name":"Ali","email":"ali@example.com","cityId":1}'
+Donations
+POST /donations — create a donation
+
+Example:
+
+curl -X POST http://localhost:3000/donations \
+-H "Content-Type: application/json" \
+-d '{
+  "donorId": 1,
+  "medicineName": "Panadol",
+  "dosage": "500mg",
+  "quantity": 100,
+  "expirationDate": "2027-01-01",
+  "packagingStatus": "unopened",
+  "storageRequirements": "room_temp",
+  "donationCenterCityId": 1
+}'
+🛠 Project Scripts
+npm run dev — Run server in development with ts-node-dev
+
+npm run build — Compile TypeScript to JavaScript
+
+npx prisma generate — Generate Prisma client
+
+npx prisma migrate dev — Run migrations
+
+npx prisma db seed — Seed database
+
+📩 Email Configuration
+The system sends emails to notify donors about rejected donations.
+Set your Gmail credentials in .env:
+
+EMAIL_USER=your_email@gmail.com
+EMAIL_PASS=your_email_password
+Note: For Gmail, you may need to create an App Password for Nodemailer.
+
+⚡ Notes
+Donations are added to stock only if accepted.
+
+Stock allocation favors nearest donation center & earliest expiry.
+
+Hospital requests handling and allocation can be enhanced with Genetic Algorithm or custom allocation logic.
+
+📝 References
+Prisma Docs
+
+Docker Docs
+
+Express.js Docs
+
+Nodemailer Docs
 
