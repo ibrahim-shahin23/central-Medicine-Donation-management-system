@@ -77,7 +77,7 @@ Navigate to backend
 cd backend
 npm install
 Create .env file
-
+# for docker 
 DATABASE_URL=postgres://postgres:postgres@db:5432/med_donation
 PORT=3000
 EMAIL_USER=your_email@gmail.com
@@ -86,6 +86,13 @@ Build Docker containers
 
 docker-compose up --build
 Inside the backend container (or locally), run migrations and seed:
+
+# for local
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/med_donation
+PORT=3000
+EMAIL_USER=your_email@gmail.com
+EMAIL_PASS=your_email_password
+
 
 npx prisma migrate dev --name init
 npx prisma db seed
