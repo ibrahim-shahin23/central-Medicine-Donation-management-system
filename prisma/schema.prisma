@@ -3,96 +3,92 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
-
 model City {
-  id        Int     @id @default(autoincrement())
-  name      String
-  latitude  Float
-  longitude Float
+  id         Int         @id @default(autoincrement())
+  name       String
+  latitude   Float
+  longitude  Float
   donors     Donor[]
   hospitals  Hospital[]
-  donations  Donation[] @relation("DonationCity")
+  donations  Donation[]  @relation("DonationCity")
   stockItems StockItem[] @relation("StockCity")
 }
 
 model Donor {
-  id          Int      @id @default(autoincrement())
-  nationalId  String   @unique
-  name        String
-  email       String
-  cityId      Int
-  city        City     @relation(fields: [cityId], references: [id])
-  donations   Donation[]
-  createdAt   DateTime @default(now())
+  id         Int        @id @default(autoincrement())
+  nationalId String     @unique
+  name       String
+  email      String
+  cityId     Int
+  city       City       @relation(fields: [cityId], references: [id])
+  donations  Donation[]
+  createdAt  DateTime   @default(now())
 }
 
 model Donation {
-  id                     Int      @id @default(autoincrement())
-  donorId                Int
-  donor                  Donor    @relation(fields: [donorId], references: [id])
-  medicineName           String
-  dosage                 String?
-  quantity               Int
-  expirationDate         DateTime
-  packagingStatus        String
-  storageRequirements    String
-  donationCenterCityId   Int
-  donationCity           City     @relation("DonationCity", fields: [donationCenterCityId], references: [id])
-  status                 String   @default("pending")
-  rejectionReasons       String?
-  createdAt              DateTime @default(now())
-  stockItem              StockItem?
+  id                   Int         @id @default(autoincrement())
+  donorId              Int
+  donor                Donor       @relation(fields: [donorId], references: [id])
+  medicineName         String
+  dosage               String?
+  quantity             Int
+  expirationDate       DateTime
+  packagingStatus      String
+  storageRequirements  String
+  donationCenterCityId Int
+  city                 City        @relation("DonationCity", fields: [donationCenterCityId], references: [id])
+  stockItems           StockItem[]
+  status               String      @default("pending")
 }
 
 model StockItem {
-  id                     Int      @id @default(autoincrement())
-  donationId             Int?
-  donation               Donation? @relation(fields: [donationId], references: [id])
-  medicineName           String
-  dosage                 String?
-  quantityAvailable      Int
-  expirationDate         DateTime
-  storageRequirements    String
-  donationCenterCityId   Int
-  donationCity           City     @relation("StockCity", fields: [donationCenterCityId], references: [id])
-  createdAt              DateTime @default(now())
-  requestResponses       RequestResponse[]
+  id                   Int               @id @default(autoincrement())
+  donationId           Int // no @unique
+  donation             Donation          @relation(fields: [donationId], references: [id])
+  medicineName         String
+  dosage               String?
+  quantityAvailable    Int
+  expirationDate       DateTime
+  storageRequirements  String
+  donationCenterCityId Int
+  city                 City              @relation("StockCity", fields: [donationCenterCityId], references: [id])
+  requestResponses     RequestResponse[]
 }
 
 model Hospital {
-  id        Int      @id @default(autoincrement())
-  name      String
-  cityId    Int
-  city      City     @relation(fields: [cityId], references: [id])
-  email     String?
-  requests  Request[]
+  id       Int       @id @default(autoincrement())
+  name     String
+  cityId   Int
+  city     City      @relation(fields: [cityId], references: [id])
+  email    String?
+  requests Request[]
 }
 
 model Request {
-  id                Int      @id @default(autoincrement())
-  hospitalId        Int
-  hospital          Hospital @relation(fields: [hospitalId], references: [id])
-  medicineName      String
-  dosage            String?
-  quantityRequired  Int
-  patientStatus     String
-  status            String   @default("pending")
-  createdAt         DateTime @default(now())
-  requestResponses  RequestResponse[]
+  id               Int               @id @default(autoincrement())
+  hospitalId       Int
+  hospital         Hospital          @relation(fields: [hospitalId], references: [id])
+  medicineName     String
+  dosage           String?
+  quantityRequired Int
+  patientStatus    String
+  status           String            @default("pending")
+  createdAt        DateTime          @default(now())
+  requestResponses RequestResponse[]
 }
 
 model RequestResponse {
-  id                Int @id @default(autoincrement())
+  id                Int       @id @default(autoincrement())
   requestId         Int
-  request           Request @relation(fields: [requestId], references: [id])
+  request           Request   @relation(fields: [requestId], references: [id])
   stockItemId       Int
   stockItem         StockItem @relation(fields: [stockItemId], references: [id])
   quantityAllocated Int
   distanceKm        Float
   expirationDate    DateTime
-  createdAt         DateTime @default(now())
+  createdAt         DateTime  @default(now())
 }

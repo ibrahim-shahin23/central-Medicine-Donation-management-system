@@ -1,23 +1,24 @@
-# Use official Node.js image
+# Dockerfile
 FROM node:22-alpine
 
 # Set working directory
 WORKDIR /app
 
-# Copy package.json and package-lock.json first (for caching)
+# Copy package files
 COPY package*.json ./
+COPY tsconfig.json ./
 
 # Install dependencies
 RUN npm install
 
-# Copy all project files
+# Copy source code
 COPY . .
 
-# Build the project
+# Build TypeScript
 RUN npm run build
 
-# Expose the app port
+# Expose port
 EXPOSE 3000
 
-# Command to run the app
-CMD ["npm", "start"]
+# Default command
+CMD ["npm", "run", "dev"]

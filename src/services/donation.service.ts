@@ -1,25 +1,39 @@
-import * as DonationRepo from "../repositories/donation.repo";
-import { IDonation } from "../interfaces/donation.interface";
+import prisma from "../config/prisma";
+import { CreateDonationDto } from "../dto/donation.dto";
 import { isExpiryAtLeastMonths } from "../utils/dateUtils";
-import sendEmail from "../utils/email";
 
-export const createDonation = async (data: IDonation) => {
-  const reasons = [];
+export const createDonation = async (data: CreateDonationDto) => {
+  try {
+    const errors: string[] = [];
 
-  if (data.packagingStatus !== "unopened") reasons.push("Packaging is opened");
-  if (!isExpiryAtLeastMonths(new Date(data.expirationDate))) reasons.push("Expiry less than 6 months");
+    if (data.packagingStatus !== "unopened") errors.push("Packaging must be unopened");
+    if (!isExpiryAtLeastMonths(new Date(data.expirationDate))) errors.push("Expiry must be ≥ 6 months");
 
-  if (reasons.length > 0) {
-    const donation = await DonationRepo.createDonation({
-      ...data,
-      status: "rejected",
-      rejectionReasons: reasons.join(", "),
+    if (errors.length > 0) {
+      const donation = await prisma.donation.create({
+        data: { ...data, status: "rejected", rejectionReasons: errors.join(", ") },
+      });
+      return { success: false, message: "Donation rejected", data: donation, errors };
+    }
+
+    const donation = await prisma.donation.create({
+      data: { ...data, status: "accepted" },
     });
-    await sendEmail(data.donorId, reasons.join(", "));
-    return { status: "rejected", donation };
-  }
 
-  const donation = await DonationRepo.createDonation({ ...data, status: "accepted" });
-  await DonationRepo.createStockItem(data, donation.id);
-  return { status: "accepted", donation };
+    await prisma.stockItem.create({
+      data: {
+        donationId: donation.id,
+        medicineName: donation.medicineName,
+        dosage: donation.dosage,
+        quantityAvailable: donation.quantity,
+        expirationDate: donation.expirationDate,
+        storageRequirements: donation.storageRequirements,
+        donationCenterCityId: donation.donationCenterCityId,
+      },
+    });
+
+    return { success: true, data: donation };
+  } catch (error: any) {
+    return { success: false, message: "Database error while creating donation", error: error.message };
+  }
 };

@@ -1,7 +1,11 @@
 import { Router } from "express";
-import * as DonorController from "../controllers/donor.controller";
+import { createDonor, getAllDonors } from "../controllers/donor.controller";
+import { validateRequest } from "../middlewares/validateRequest";
+import { createDonorSchema } from "../dto/donor.dto";
 
 const router = Router();
-router.post("/", DonorController.createDonor);
-router.get("/", DonorController.getDonors);
+
+router.post("/", validateRequest(createDonorSchema), createDonor);
+router.get("/", getAllDonors);
+
 export default router;

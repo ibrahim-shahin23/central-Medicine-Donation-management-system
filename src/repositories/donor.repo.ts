@@ -1,10 +1,10 @@
 import prisma from "../config/prisma";
-import { IDonor } from "../interfaces/donor.interface";
+import { CreateDonorDto } from "../dto/donor.dto";
 
-export const createDonor = async (data: IDonor) => {
+export const createDonor = async (data: CreateDonorDto) => {
   return prisma.donor.create({ data });
 };
 
-export const getDonors = async () => {
+export const getAllDonors = async () => {
   return prisma.donor.findMany();
 };

@@ -1,12 +1,29 @@
-import express, { Request, Response } from 'express';
+import dotenv from "dotenv";
+dotenv.config();
 
-const app = express();
-const PORT = process.env.PORT || 3000;
+import app from "./app";
+import { DatabaseService } from "./config/database";
 
-app.get('/', (req: Request, res: Response) => {
-  res.send('Hello from Node.js + TypeScript + Docker!');
-});
+const port = process.env.PORT || 3000;
 
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+async function startServer() {
+  try {
+    console.log(`Connecting to ${process.env.DB_PROVIDER?.toUpperCase()}...`);
+    await DatabaseService.connect();
+
+    app.listen(port, () => {
+      console.log(`Server running on http://localhost:${port}`);
+    });
+  } catch (error) {
+    console.error("Failed to start server due to database connection error");
+    process.exit(1);
+  }
+}
+
+startServer();
+
+// Graceful shutdown (e.g. Docker stop)
+process.on("SIGINT", async () => {
+  await DatabaseService.disconnect();
+  process.exit(0);
 });
