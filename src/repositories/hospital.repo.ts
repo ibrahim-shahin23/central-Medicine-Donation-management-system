@@ -1,4 +1,4 @@
-import prisma from "../config/prisma";
+import {prisma} from "../config/database";
 import { CreateHospitalDto } from "../dto/hospital.dto";
 
 export const createHospital = async (data: CreateHospitalDto) => {

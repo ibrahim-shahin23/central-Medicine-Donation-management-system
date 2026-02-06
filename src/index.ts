@@ -4,26 +4,69 @@ dotenv.config();
 import app from "./app";
 import { DatabaseService } from "./config/database";
 
-const port = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3000;
+const NODE_ENV = process.env.NODE_ENV || "development";
 
+/**
+ * Start the application server
+ */
 async function startServer() {
   try {
-    console.log(`Connecting to ${process.env.DB_PROVIDER?.toUpperCase()}...`);
+    // Connect to database
+    console.log("🔌 Connecting to MySQL database...");
     await DatabaseService.connect();
 
-    app.listen(port, () => {
-      console.log(`Server running on http://localhost:${port}`);
+    // Perform health check
+    const healthCheck = await DatabaseService.healthCheck();
+    if (!healthCheck.success) {
+      throw new Error(`Database health check failed: ${healthCheck.error}`);
+    }
+
+    // Start Express server
+    app.listen(PORT, () => {
+      console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+      console.log(`✓ Server running in ${NODE_ENV} mode`);
+      console.log(`✓ Server URL: http://localhost:${PORT}`);
+      console.log(`✓ Database: ${DatabaseService.getStatus()}`);
+      console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
     });
   } catch (error) {
-    console.error("Failed to start server due to database connection error");
+    console.error("✗ Failed to start server:", error);
+    await DatabaseService.disconnect();
     process.exit(1);
   }
 }
 
-startServer();
+/**
+ * Graceful shutdown handler
+ */
+async function gracefulShutdown(signal: string) {
+  console.log(`\n${signal} received. Starting graceful shutdown...`);
+  
+  try {
+    await DatabaseService.disconnect();
+    console.log("✓ Server shut down successfully");
+    process.exit(0);
+  } catch (error) {
+    console.error("✗ Error during shutdown:", error);
+    process.exit(1);
+  }
+}
 
-// Graceful shutdown (e.g. Docker stop)
-process.on("SIGINT", async () => {
-  await DatabaseService.disconnect();
-  process.exit(0);
-});
+// Handle shutdown signals
+// process.on("SIGINT", () => gracefulShutdown("SIGINT"));
+// process.on("SIGTERM", () => gracefulShutdown("SIGTERM"));
+
+// Handle uncaught errors
+// process.on("uncaughtException", (error) => {
+//   console.error("✗ Uncaught Exception:", error);
+//   gracefulShutdown("uncaughtException");
+// });
+
+// process.on("unhandledRejection", (reason, promise) => {
+//   console.error("✗ Unhandled Rejection at:", promise, "reason:", reason);
+//   gracefulShutdown("unhandledRejection");
+// });
+
+// Start the server
+startServer();
