@@ -3,6 +3,7 @@ import express from "express";
 import cors from "cors";
 import donorRoutes from "./routes/donors.route";
 import donationRoutes from "./routes/donations.route";
+import cityRoutes from "./routes/city.routes";
 // import requestRoutes from './routes/requests.route';
 
 const app = express();
@@ -51,6 +52,7 @@ app.get("/health", (req, res) => {
 // API Routes
 app.use("/api/donors", donorRoutes);
 app.use("/api/donations", donationRoutes);
+app.use("/api/cities", cityRoutes);
 // app.use('/api/requests', requestRoutes);
 
 // 404 Handler - must be after all routes

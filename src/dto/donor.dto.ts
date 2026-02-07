@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-// ✅ Used for /api/donors (CRUD) and donor registration in /api/auth/register/donor
+// Used for /api/donors (CRUD) and donor registration in /api/auth/register/donor
 export const createDonorSchema = z.object({
   nationalId: z.string().min(5, { message: "National ID must be at least 5 characters" }),
   name: z.string().min(2, { message: "Name is too short" }),

@@ -10,10 +10,10 @@ class DatabaseService {
     try {
       await prisma.$connect();
       this.isConnected = true;
-      console.log("✓ Database connected successfully");
+      console.log("Database connected successfully");
     } catch (error) {
       this.isConnected = false;
-      console.error("✗ Database connection failed:", error);
+      console.error("Database connection failed:", error);
       throw error;
     }
   }
